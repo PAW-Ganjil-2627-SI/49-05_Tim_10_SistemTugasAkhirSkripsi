@@ -1,9 +1,20 @@
 <?php
 
+namespace App\Providers;
+
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
-public function boot(): void
+class AppServiceProvider extends ServiceProvider
 {
-    Gate::define('manage-dosen', fn (User $user) => $user->hasRole('admin'));
+    public function register(): void
+    {
+    
+    }
+
+    public function boot(): void
+    {
+        Gate::define('manage-dosen', fn (User $user) => $user->hasRole('admin'));
+    }
 }

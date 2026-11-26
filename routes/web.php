@@ -3,7 +3,9 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DosenController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ReferensiBukuController;
 
+Route::get('/dosen/referensi', [ReferensiBukuController::class, 'index'])->name('dosen.referensi');
 Route::get('/dosen', [DosenController::class, 'index'])->name('dosen.index');
 
 Route::middleware('guest')->group(function () {

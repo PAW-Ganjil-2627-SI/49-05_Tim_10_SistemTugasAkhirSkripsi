@@ -7,14 +7,32 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-semibold" href="{{ route('dosen.index') }}">Modul Dosen Pembimbing</a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <a class="nav-link text-white-50" href="{{ route('dosen.index') }}">Daftar Dosen</a>
+
+                @auth
+                    <span class="text-white small">{{ auth()->user()->username }} ({{ auth()->user()->role }})</span>
+                    <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                    </form>
+                @else
+                    <a class="nav-link text-white" href="{{ route('login') }}">Login</a>
+                @endauth
+            </div>
+        </div>
+    </nav>
+
     <div class="container mt-5">
         <div class="row">
             <div class="col-md-12">
                 <div class="card shadow-sm">
                     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                         <h4 class="mb-0">Daftar Dosen Pembimbing</h4>
-                        
-                        {{-- Tombol Tambah hanya muncul untuk yang berhak (Admin / Gate manage-dosen) --}}
+
                         @can('manage-dosen')
                             <a href="{{ route('dosen.create') }}" class="btn btn-light btn-sm">Tambah Dosen</a>
                         @endcan
@@ -42,8 +60,6 @@
                                     <td>{{ $dosen->bidang_keahlian }}</td>
                                     <td>
                                         <form action="{{ route('dosen.destroy', $dosen->nidn) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                                            
-                                            {{-- Tombol Edit menggunakan Policy update ($dosen) --}}
                                             @can('update', $dosen)
                                                 <a href="{{ route('dosen.edit', $dosen->nidn) }}" class="btn btn-warning btn-sm">Edit</a>
                                             @endcan
@@ -51,7 +67,6 @@
                                             @csrf
                                             @method('DELETE')
 
-                                            {{-- Tombol Hapus menggunakan Policy delete ($dosen)[cite: 9] --}}
                                             @can('delete', $dosen)
                                                 <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                             @endcan

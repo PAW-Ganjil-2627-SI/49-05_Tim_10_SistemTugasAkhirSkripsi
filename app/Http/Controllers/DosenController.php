@@ -41,12 +41,12 @@ class DosenController extends Controller
     public function update(Request $request, $nidn)
     {
         $dosen = Dosen::findOrFail($nidn);
-        
+
         $request->validate([
             'nama_dosen' => 'required',
             'email' => 'required|email',
             'bidang_keahlian' => 'required',
-        ])
+        ]);
 
         $dosen->update($request->all());
 
