@@ -64,7 +64,7 @@ class TopikBidangIlmuController extends Controller implements HasMiddleware
      */
     public function update(Request $request, string $id)
     {
-        // Cek apakah user memenuhi policy 'update'
+        $topikBidangIlmu = TopikBidangIlmu::findOrFail($id);
         if ($request->user()->can('update', $topikBidangIlmu)) {
             // Jika Admin atau Operator dengan hak penuh, validasi semua kolom
             $data = $request->validate([
@@ -86,9 +86,15 @@ class TopikBidangIlmuController extends Controller implements HasMiddleware
     //delate
     public function destroy(string $id)
     {
-        $topik = TopikBidangIlmu::findOrFail($id);
-        $topik->delete();
-
-        return redirect()->route('topik.index')->with('success', 'Data topik berhasil dihapus!');
+    if (! auth()->user()?->hasRole('admin')) {
+        abort(403, 'Akses ditolak! Operator tidak memiliki izin menghapus data.');
     }
+
+    $topik = TopikBidangIlmu::findOrFail($id);
+    $topik->delete();
+
+    return redirect()->route('topik.index')->with('success', 'Data topik berhasil dihapus!');
+    }
+
+
 }

@@ -1,37 +1,53 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-</head>
-<body class="bg-light d-flex align-items-center py-5" style="height: 100vh;">
-    <div class="container" style="max-width: 400px;">
-        <div class="card shadow-sm p-4">
-            <h2 class="mb-4 text-center">Login</h2>
+@extends('layouts.app')
 
-            @if($errors->any())
-                <div class="alert alert-danger">
-                    {{ $errors->first() }}
+@section('title', 'Login - Modul Ruang & Fasilitas')
+
+@section('content')
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-5">
+            <div class="card border rounded-1 shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 fw-bold text-center mb-1">Login</h1>
+
+                    @if (session('success'))
+                        <div class="alert alert-success">{{ session('success') }}</div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="alert alert-danger">{{ session('error') }}</div>
+                    @endif
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger">{{ $errors->first() }}</div>
+                    @endif
+
+                    <form action="{{ route('login.process') }}" method="POST">
+                        @csrf
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control @error('username') is-invalid @enderror"
+                                   id="username" name="username" value="{{ old('username') }}"
+                                   placeholder="Masukkan username" required autofocus>
+                            @error('username')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control @error('password') is-invalid @enderror"
+                                   id="password" name="password" placeholder="••••••••" required>
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Masuk</button>
+
+                    </form>
                 </div>
-            @endif
-
-            <form action="{{ route('login.process') }}" method="POST">
-                @csrf
-                <div class="mb-3">
-                    <label for="username" class="form-label fw-medium">Username</label>
-                    <input type="text" name="username" id="username" class="form-control" value="{{ old('username') }}" placeholder="Masukkan username" required>
-                </div>
-
-                <div class="mb-4">
-                    <label for="password" class="form-label fw-medium">Password</label>
-                    <input type="password" name="password" id="password" class="form-control" placeholder="••••••••" required>
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100 py-2 mb-3 fw-medium">Masuk</button>
-            </form>
+            </div>
         </div>
     </div>
-</body>
-</html>
+@endsection
