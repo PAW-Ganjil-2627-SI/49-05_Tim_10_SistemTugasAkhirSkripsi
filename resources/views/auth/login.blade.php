@@ -41,8 +41,7 @@
 
                         <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
 
-                        <p class="text-center small text-muted mb-0">
-                            Belum punya akun? <a href="{{ route('register') }}">Daftar di sini</a>
+                        
                         </p>
                     </form>
                 </div>

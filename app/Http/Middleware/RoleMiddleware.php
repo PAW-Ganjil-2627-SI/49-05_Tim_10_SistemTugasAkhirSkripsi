@@ -12,17 +12,15 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        // 1. Belum login? Arahkan ke halaman login
+        
         if (! $user) {
             return redirect()->route('login');
         }
 
-        // 2. Sudah login, tapi perannya tidak ada di daftar? Tolak
         if (! $user->hasRole(...$roles)) {
             abort(403, 'Anda tidak memiliki hak akses untuk halaman ini.');
         }
 
-        // 3. Lolos: lanjut ke controller
         return $next($request);
     }
 }

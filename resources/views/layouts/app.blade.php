@@ -14,7 +14,6 @@
             overflow-y: scroll;
         }
 
-        /* Penanda halaman aktif tanpa mengubah lebar teks */
         .navbar .nav-link {
             border-bottom: 2px solid transparent;
         }
