@@ -3,7 +3,9 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RuangController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CuacaSidangController;
 
+Route::get('/cuaca-sidang', [CuacaSidangController::class, 'index'])->name('ruang.cuaca');
 
 Route::get('/daftar-ruang', [RuangController::class, 'daftar'])->name('ruang.daftar');
 
