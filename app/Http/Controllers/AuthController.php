@@ -9,11 +9,13 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    // Menampilkan halaman login
     public function showLogin()
     {
         return view('auth.login');
     }
 
+    // Memproses data login
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -24,7 +26,8 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->route('ruang.daftar');
+            // Ganti ke redirect()->intended('/topik') jika alur utama memakai /topik
+            return redirect()->route('ruang.daftar')->with('success', 'Berhasil login!');
         }
 
         return back()
@@ -33,11 +36,13 @@ class AuthController extends Controller
             ->onlyInput('username');
     }
 
+    // Menampilkan halaman registrasi
     public function showRegister()
     {
         return view('auth.register');
     }
 
+    // Memproses registrasi akun baru
     public function register(Request $request)
     {
         $data = $request->validate([
@@ -55,6 +60,7 @@ class AuthController extends Controller
             ->with('success', 'Registrasi berhasil! Silakan login.');
     }
 
+    // Memproses logout
     public function logout(Request $request)
     {
         Auth::logout();
@@ -62,6 +68,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')->with('success', 'Berhasil logout!');
     }
 }
