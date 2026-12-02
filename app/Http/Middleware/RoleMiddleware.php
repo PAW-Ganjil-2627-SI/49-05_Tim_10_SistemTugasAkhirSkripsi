@@ -8,16 +8,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
-    public function handle(Request $request, Closure $next, ...$roles): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
 
-        if (!$user) {
+        
+        if (! $user) {
             return redirect()->route('login');
         }
 
-        if (!$user->hasRole(...$roles)) {
-            abort(403, 'Akses ditolak! Anda tidak memiliki hak akses.');
+        if (! $user->hasRole(...$roles)) {
+            abort(403, 'Anda tidak memiliki hak akses untuk halaman ini.');
         }
 
         return $next($request);

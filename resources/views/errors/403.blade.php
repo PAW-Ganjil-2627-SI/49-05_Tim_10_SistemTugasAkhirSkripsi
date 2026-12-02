@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>403 - Akses Ditolak</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <style>
@@ -46,5 +47,20 @@
         </p>
         <a href="{{ url('/topik') }}" class="btn btn-primary px-4">Kembali ke Beranda</a>
     </div>
+=======
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>403 - Akses Ditolak</title>
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+
+<div class="card shadow-sm p-4 text-center" style="max-width: 450px;">
+    <h1 class="display-4 fw-bold text-danger">403</h1>
+    <p class="mb-4">
+        {{ $exception->getMessage() ?: 'Anda tidak memiliki hak akses.' }}
+    </p>
+    <a href="{{ route('ruang.daftar') }}" class="btn btn-primary">Kembali</a>
+</div>
+
+>>>>>>> origin/main
 </body>
 </html>
