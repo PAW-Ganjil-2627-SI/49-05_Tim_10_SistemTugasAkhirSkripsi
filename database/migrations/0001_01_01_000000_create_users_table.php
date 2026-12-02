@@ -6,9 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
- 
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
+        Schema::create('topik_bidang_ilmu', function (Blueprint $table) {
+            $table->id();
+            $table->string('Rumpun_Ilmu');
+            $table->string('Pengelolaan_Taksonomi_Topik_Riset');
+            $table->text('Deskripsi_Fokus');
+            $table->string('Kata_Kunci_Penelitian');
+        });
+
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('username', 50)->unique();
@@ -16,7 +26,7 @@ return new class extends Migration
             $table->string('role', 20)->default('admin');
             $table->rememberToken();
             $table->timestamps();
-});
+        });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
@@ -34,8 +44,12 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
+        Schema::dropIfExists('topik_bidang_ilmu');
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');

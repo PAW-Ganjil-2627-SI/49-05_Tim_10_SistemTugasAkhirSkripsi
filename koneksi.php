@@ -1,3 +1,5 @@
-<?php
-$koneksi = mysqli_connect("localhost","root","","sistemtugasakhir&skripsi");
+<?php 
+$koneksi = mysqli_connect("localhost","root","","sistemtugasakhirskripsi");
+
 ?>
+

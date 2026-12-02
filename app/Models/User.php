@@ -11,7 +11,13 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
+<<<<<<< HEAD
         'username',
+=======
+        'name',
+        'username',
+        'email',
+>>>>>>> origin/main
         'password',
         'role',
     ];
@@ -21,6 +27,15 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+<<<<<<< HEAD
+=======
+    // Pengecekan role
+    public function hasRole(...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+>>>>>>> origin/main
     protected function casts(): array
     {
         return [
@@ -28,8 +43,12 @@ class User extends Authenticatable
         ];
     }
 
+<<<<<<< HEAD
     public function hasRole(string ...$roles): bool
     {
         return in_array($this->role, $roles, true);
     }
 }
+=======
+}
+>>>>>>> origin/main
