@@ -1,14 +1,13 @@
-
 <?php
-
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DataMahasiswaController;
+use App\Http\Controllers\DosenController;
+use App\Http\Controllers\ReferensiBukuController;
 use App\Http\Controllers\RuangController;
 use App\Http\Controllers\TopikBidangIlmuController;
-
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 // =========================
 // PUBLIC ROUTES
@@ -19,40 +18,39 @@ Route::get('/tes-koneksi', function () {
     try {
         DB::connection()->getPdo();
 
-        return "DB berhasil connect!";
+        return 'DB berhasil connect!';
     } catch (\Exception $e) {
-        return "DB gagal connect: " . $e->getMessage();
+        return 'DB gagal connect: ' . $e->getMessage();
     }
 })->withoutMiddleware('web');
 
+// Modul Dosen Pembimbing & Referensi Buku (W11)
+Route::get('/dosen/referensi', [ReferensiBukuController::class, 'index'])->name('dosen.referensi');
+Route::get('/dosen', [DosenController::class, 'index'])->name('dosen.index');
 
 // Daftar mahasiswa
 Route::get('/daftar-mahasiswa', [
     DataMahasiswaController::class,
-    'daftar'
+    'daftar',
 ])->name('datamahasiswa.daftar');
-
 
 // API Topik Bidang Ilmu
 Route::get('/topik-bidang-ilmu/api', [
     TopikBidangIlmuController::class,
-    'publikApi'
+    'publikApi',
 ])->name('topik.api');
-
 
 // Halaman Topik
 Route::get('/topik', [
     TopikBidangIlmuController::class,
-    'index'
+    'index',
 ])->name('topik.index');
-
 
 // Daftar Ruang
 Route::get('/daftar-ruang', [
     RuangController::class,
-    'daftar'
+    'daftar',
 ])->name('ruang.daftar');
-
 
 // =========================
 // GUEST ROUTES
@@ -60,30 +58,19 @@ Route::get('/daftar-ruang', [
 // =========================
 
 Route::middleware('guest')->group(function () {
-
-    Route::get('/login', [
-        AuthController::class,
-        'showLogin'
-    ])->name('login');
-
-    Route::post('/login', [
-        AuthController::class,
-        'login'
-    ])->name('login.process');
-
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
 
     Route::get('/register', [
         AuthController::class,
-        'showRegister'
+        'showRegister',
     ])->name('register');
 
     Route::post('/register', [
         AuthController::class,
-        'register'
+        'register',
     ])->name('register.proses');
-
 });
-
 
 // =========================
 // AUTHENTICATED ROUTES
@@ -91,13 +78,33 @@ Route::middleware('guest')->group(function () {
 // =========================
 
 Route::middleware('auth')->group(function () {
-
     // Logout
-    Route::post('/logout', [
-        AuthController::class,
-        'logout'
-    ])->name('logout');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // =========================
+    // MODUL DOSEN PEMBIMBING
+    // =========================
+
+    // Admin dan Kaprodi (lihat & ubah data dosen)
+    Route::middleware('role:admin,kaprodi')->group(function () {
+        Route::get('/dosen/{dosen}/edit', [DosenController::class, 'edit'])
+            ->name('dosen.edit')
+            ->can('update', 'dosen');
+
+        Route::put('/dosen/{dosen}', [DosenController::class, 'update'])
+            ->name('dosen.update')
+            ->can('update', 'dosen');
+    });
+
+    // Hanya Admin (tambah & hapus data dosen)
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/dosen/create', [DosenController::class, 'create'])->name('dosen.create');
+        Route::post('/dosen', [DosenController::class, 'store'])->name('dosen.store');
+
+        Route::delete('/dosen/{dosen}', [DosenController::class, 'destroy'])
+            ->name('dosen.destroy')
+            ->can('delete', 'dosen');
+    });
 
     // =========================
     // MODUL DATA MAHASISWA
@@ -105,30 +112,28 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/', [
         DataMahasiswaController::class,
-        'index'
+        'index',
     ])->name('home');
 
     Route::post('/datamahasiswa', [
         DataMahasiswaController::class,
-        'store'
+        'store',
     ])->name('datamahasiswa.store');
-
 
     Route::get('/datamahasiswa/{dataMahasiswa}/edit', [
         DataMahasiswaController::class,
-        'edit'
+        'edit',
     ])->name('datamahasiswa.edit');
 
     Route::put('/datamahasiswa/{dataMahasiswa}', [
         DataMahasiswaController::class,
-        'update'
+        'update',
     ])->name('datamahasiswa.update');
 
     Route::delete('/datamahasiswa/{dataMahasiswa}', [
         DataMahasiswaController::class,
-        'destroy'
+        'destroy',
     ])->name('datamahasiswa.destroy');
-
 
     // =========================
     // MODUL RUANG
@@ -136,39 +141,34 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/ruang', [
         RuangController::class,
-        'index'
+        'index',
     ])->can('tambah-ruang')->name('ruang.index');
 
     Route::post('/ruang', [
         RuangController::class,
-        'store'
+        'store',
     ])->can('tambah-ruang')->name('ruang.store');
-
 
     // Admin dan Petugas
     Route::middleware('role:admin,petugas')->group(function () {
-
         Route::get('/ruang/{ruang}/edit', [
             RuangController::class,
-            'edit'
+            'edit',
         ])->name('ruang.edit')->can('update', 'ruang');
 
         Route::put('/ruang/{ruang}', [
             RuangController::class,
-            'update'
+            'update',
         ])->name('ruang.update')->can('update', 'ruang');
-
     });
-
 
     // Hanya Admin
     Route::delete('/ruang/{ruang}', [
         RuangController::class,
-        'destroy'
+        'destroy',
     ])->name('ruang.destroy')
-      ->middleware('role:admin')
-      ->can('delete', 'ruang');
-
+        ->middleware('role:admin')
+        ->can('delete', 'ruang');
 
     // =========================
     // MODUL TOPIK BIDANG ILMU
@@ -176,41 +176,35 @@ Route::middleware('auth')->group(function () {
     // =========================
 
     Route::middleware('role:admin,operator')->group(function () {
-
         Route::get('/topik/create', [
             TopikBidangIlmuController::class,
-            'create'
+            'create',
         ])->name('topik.create');
 
         Route::post('/topik', [
             TopikBidangIlmuController::class,
-            'store'
+            'store',
         ])->name('topik.store');
 
         Route::get('/topik/{id}/edit', [
             TopikBidangIlmuController::class,
-            'edit'
+            'edit',
         ])->name('topik.edit');
 
         Route::put('/topik/{id}', [
             TopikBidangIlmuController::class,
-            'update'
+            'update',
         ])->name('topik.update');
-
     });
-
 
     // =========================
     // TOPIK - HANYA ADMIN
     // =========================
 
     Route::middleware('role:admin')->group(function () {
-
         Route::delete('/topik/{id}', [
             TopikBidangIlmuController::class,
-            'destroy'
+            'destroy',
         ])->name('topik.destroy');
-
     });
-
 });
