@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Modul Dosen</title>
+    <title>Login - Modul Dosen Pembimbing</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -20,30 +20,31 @@
         </div>
     </nav>
 
-    <main class="container my-auto py-5">
+    <main class="container my-auto py-4">
         <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-4">
-                <div class="card border shadow-sm bg-white rounded-2 overflow-hidden">
-                    <div class="card-header bg-dark text-white py-3 px-4">
-                        <h5 class="mb-0 fw-semibold">Login Pengguna</h5>
-                    </div>
-
+            <div class="col-md-5">
+                <div class="card border rounded-1 shadow-sm bg-white">
                     <div class="card-body p-4">
-                        <p class="text-muted small mb-3">
-                            Silakan masukkan username dan password untuk mengakses Modul Dosen.
-                        </p>
+                        <h1 class="h4 fw-bold text-center mb-1">Login</h1>
+                        <p class="text-muted text-center small mb-4">Modul Dosen Pembimbing</p>
+
+                        @if (session('success'))
+                            <div class="alert alert-success py-2 small">{{ session('success') }}</div>
+                        @endif
+
+                        @if (session('error'))
+                            <div class="alert alert-danger py-2 small">{{ session('error') }}</div>
+                        @endif
 
                         @if ($errors->any())
-                            <div class="alert alert-danger py-2 small">
-                                {{ $errors->first() }}
-                            </div>
+                            <div class="alert alert-danger py-2 small">{{ $errors->first() }}</div>
                         @endif
 
                         <form action="{{ route('login.proses') }}" method="POST">
                             @csrf
 
                             <div class="mb-3">
-                                <label for="username" class="form-label fw-semibold small">Username</label>
+                                <label for="username" class="form-label">Username</label>
                                 <input
                                     type="text"
                                     class="form-control @error('username') is-invalid @enderror"
@@ -54,10 +55,13 @@
                                     required
                                     autofocus
                                 >
+                                @error('username')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="mb-3">
-                                <label for="password" class="form-label fw-semibold small">Password</label>
+                                <label for="password" class="form-label">Password</label>
                                 <div class="input-group">
                                     <input
                                         type="password"
@@ -67,25 +71,17 @@
                                         placeholder="Masukkan password"
                                         required
                                     >
-                                    <button
-                                        class="btn btn-outline-secondary"
-                                        type="button"
-                                        id="togglePassword"
-                                        aria-label="Tampilkan atau sembunyikan password"
-                                    >
-                                        <i class="bi bi-eye" id="togglePasswordIcon"></i>
-                                    </button>
+                                    @error('password')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
 
-                            <div class="form-check mb-4">
-                                <input class="form-check-input" type="checkbox" id="remember" name="remember">
-                                <label class="form-check-label small" for="remember">Ingat saya</label>
-                            </div>
+                           
+                            <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
 
-                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-                                Masuk
-                            </button>
+                            <div class="text-center">
+                            </div>
                         </form>
                     </div>
                 </div>
