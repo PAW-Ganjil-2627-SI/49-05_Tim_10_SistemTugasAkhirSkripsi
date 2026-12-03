@@ -23,6 +23,12 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    // Pengecekan role
+    public function hasRole(...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
     protected function casts(): array
     {
         return [
@@ -30,8 +36,4 @@ class User extends Authenticatable
         ];
     }
 
-    public function hasRole(string ...$roles): bool
-    {
-        return in_array($this->role, $roles, true);
-    }
 }

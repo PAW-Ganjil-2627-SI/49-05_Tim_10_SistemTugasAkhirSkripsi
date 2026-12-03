@@ -1,65 +1,54 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Ruang & Fasilitas')
+@section('title', 'Daftar Ruang Sidang - Sistem TA & Skripsi')
 
 @section('content')
-    <div class="mb-4">
-        <h1 class="h3 fw-bold mb-1 text-center">Modul Ruang & Fasilitas</h1>
-        <p class="text-muted text-center">Data Ruang</p>
+    @php
+        $listRuang = $ruangs ?? $ruang ?? $data ?? collect();
+    @endphp
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Daftar Ruang Sidang</h4>
+            <p class="text-muted mb-0 small">Informasi ketersediaan ruang, lokasi gedung, kapasitas, dan fasilitas sidang.</p>
+        </div>
+        @if (Auth::check() && Auth::user()->can('tambah-ruang'))
+            <a href="{{ route('ruang.index') }}" class="btn btn-dark btn-sm">
+                Kelola Ruang Sidang
+            </a>
+        @endif
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-
-    <div class="mb-2">
-        @can('tambah-ruang')
-            <a href="{{ route('home') }}" class="btn btn-primary">Tambah Data</a>
-        @endcan
-    </div>
-
-    <div class="table-responsive bg-white p-3 border rounded-1">
-        <table class="table table-bordered table-striped align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th scope="col" class="text-center" style="width: 5%;">No</th>
-                    <th scope="col">No Gedung</th>
-                    <th scope="col">Kode Ruang</th>
-                    <th scope="col">Nama Ruang</th>
-                    <th scope="col">Fasilitas</th>
-                    <th scope="col">Kapasitas</th>
-                    @auth
-                    <th scope="col" class="text-center" style="width: 15%;">Aksi</th>
-                    @endauth
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($ruang as $item)
-                <tr>
-                    <td class="text-center">{{ $loop->iteration }}</td>
-                    <td>{{ $item->no_gedung }}</td>
-                    <td>{{ $item->kode_ruang }}</td>
-                    <td>{{ $item->nama_ruang }}</td>
-                    <td>{{ $item->fasilitas }}</td>
-                    <td>{{ $item->kapasitas }} Orang</td>
-                    @auth
-                    <td class="text-center">
-                        @can('update', $item)
-                            <a href="{{ route('ruang.edit', $item) }}" class="btn btn-sm btn-warning">Edit</a>
-                        @endcan
-
-                        @can('delete', $item)
-                            <form action="{{ route('ruang.destroy', $item) }}" method="POST" class="d-inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                            </form>
-                        @endcan
-                    </td>
-                    @endauth
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Kode Ruang</th>
+                            <th>Nama Ruang</th>
+                            <th>Gedung</th>
+                            <th>Kapasitas</th>
+                            <th class="pe-3">Fasilitas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($listRuang as $rng)
+                            <tr>
+                                <td class="ps-3 fw-semibold">{{ $rng->kode_ruang }}</td>
+                                <td>{{ $rng->nama_ruang }}</td>
+                                <td>{{ $rng->no_gedung }}</td>
+                                <td>{{ $rng->kapasitas }} Orang</td>
+                                <td class="pe-3">{{ $rng->fasilitas ?? '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Belum ada data ruang sidang.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 @endsection

@@ -15,6 +15,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Gate::define('tambah-ruang', fn (User $user) => $user->hasRole('admin'));
+        Gate::define('tambah-ruang', function (User $user) {
+            return in_array($user->role, ['admin', 'petugas']);
+        });
     }
 }
