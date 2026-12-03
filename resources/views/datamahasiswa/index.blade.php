@@ -1,208 +1,164 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Mahasiswa</title>
+@section('title', 'Kelola Data Mahasiswa - Sistem TA & Skripsi')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/flatly/bootstrap.min.css" rel="stylesheet">
-</head>
+@section('content')
+    @php
+        $listMahasiswa = $mahasiswas ?? $dataMahasiswa ?? $datamahasiswa ?? $data ?? collect();
+        $listProdi = $prodis ?? \App\Models\Prodi::all();
+        $listDosen = $dosens ?? \App\Models\Dosen::all();
+        $listTopik = $topiks ?? \App\Models\TopikBidangIlmu::all();
+        $listRuang = $ruangs ?? \App\Models\Ruang::all();
+    @endphp
 
-<body class="bg-light">
-
-    <div class="container py-4">
-
-        <div class="d-flex justify-content-between align-items-start mb-4">
-
-            <div>
-                <h2 class="text-primary fw-bold">Data Mahasiswa</h2>
-                <p class="text-muted">
-                    Pengelolaan data mahasiswa peserta Tugas Akhir dan Skripsi.
-                </p>
-            </div>
-
-            @if (Auth::check())
-                <form action="{{ route('logout') }}" method="POST"
-                    onsubmit="return confirm('Apakah Anda yakin ingin logout?')">
-                    @csrf
-
-                    <button type="submit" class="btn btn-danger">
-                        <i class="bi bi-box-arrow-right me-1"></i>
-                        Logout
-                    </button>
-                </form>
-            @else
-                <a href="{{ route('login') }}" class="btn btn-primary">
-                    <i class="bi bi-box-arrow-in-right me-1"></i>
-                    Login
-                </a>
-            @endif
-
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Kelola Data Mahasiswa</h4>
+            <p class="text-muted mb-0 small">Tambah dan kelola relasi mahasiswa dengan Prodi, Dosen, Topik, dan Ruang Sidang.</p>
         </div>
-
-        <div class="row g-3 mb-4">
-
-            <div class="col-md-4">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <h6 class="text-muted">Total Mahasiswa</h6>
-                        <h2 class="fw-bold text-primary">
-                            {{ \App\Models\DataMahasiswa::count() }}
-                        </h2>
-                        <small class="text-muted">
-                            Mahasiswa terdaftar
-                        </small>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <h6 class="text-muted">Mahasiswa Aktif</h6>
-                        <h2 class="fw-bold text-success">
-                            {{ \App\Models\DataMahasiswa::where('status_keaktifan', 'Aktif')->count() }}
-                        </h2>
-                        <small class="text-muted">
-                            Status keaktifan aktif
-                        </small>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <h6 class="text-muted">Mahasiswa Tidak Aktif</h6>
-                        <h2 class="fw-bold text-secondary">
-                            {{ \App\Models\DataMahasiswa::where('status_keaktifan', 'Tidak Aktif')->count() }}
-                        </h2>
-                        <small class="text-muted">
-                            Status keaktifan tidak aktif
-                        </small>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="card shadow-sm border-0">
-
-            <div class="card-header bg-primary text-white py-3">
-                <h5 class="mb-0">Tambah Data Mahasiswa</h5>
-            </div>
-
-            <div class="card-body p-4">
-
-                @if (session('success'))
-                    <div class="alert alert-success alert-dismissible fade show">
-                        {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
-
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <strong>Data gagal ditambahkan!</strong>
-                        <ul class="mb-0 mt-2">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                <form action="{{ route('datamahasiswa.store') }}" method="POST">
-
-                    @csrf
-
-                    <div class="mb-3">
-                        <label for="nim" class="form-label fw-bold">
-                            NIM
-                        </label>
-
-                        <input type="text" class="form-control @error('nim') is-invalid @enderror" id="nim"
-                            name="nim" value="{{ old('nim') }}" placeholder="Masukkan NIM mahasiswa" required>
-
-                        @error('nim')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="angkatan" class="form-label fw-bold">
-                            Angkatan
-                        </label>
-
-                        <input type="number" class="form-control @error('angkatan') is-invalid @enderror"
-                            id="angkatan" name="angkatan" value="{{ old('angkatan') }}" placeholder="Contoh: 2022"
-                            min="2000" max="2100" required>
-
-                        @error('angkatan')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="sks_lulus" class="form-label fw-bold">
-                            SKS Lulus
-                        </label>
-
-                        <input type="number" class="form-control @error('sks_lulus') is-invalid @enderror"
-                            id="sks_lulus" name="sks_lulus" value="{{ old('sks_lulus') }}"
-                            placeholder="Masukkan jumlah SKS lulus" min="0" max="144" required>
-
-                        @error('sks_lulus')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="status_keaktifan" class="form-label fw-bold">
-                            Status Keaktifan
-                        </label>
-
-                        <select class="form-select @error('status_keaktifan') is-invalid @enderror"
-                            id="status_keaktifan" name="status_keaktifan" required>
-
-                            <option value="">-- Pilih Status --</option>
-
-                            <option value="Aktif" {{ old('status_keaktifan') == 'Aktif' ? 'selected' : '' }}>
-                                Aktif
-                            </option>
-
-                            <option value="Tidak Aktif"
-                                {{ old('status_keaktifan') == 'Tidak Aktif' ? 'selected' : '' }}>
-                                Tidak Aktif
-                            </option>
-
-                        </select>
-
-                        @error('status_keaktifan')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            Tambah Data
-                        </button>
-
-                        <button type="reset" class="btn btn-outline-secondary">
-                            Reset
-                        </button>
-                    </div>
-
-                </form>
-
-            </div>
-        </div>
-
+        <a href="{{ route('datamahasiswa.daftar') }}" class="btn btn-outline-secondary btn-sm">
+            Lihat Tampilan Publik
+        </a>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
-</body>
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-</html>
+    {{-- Form Tambah Data Mahasiswa --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold py-3">
+            Tambah Mahasiswa Baru
+        </div>
+        <div class="card-body">
+            <form action="{{ route('datamahasiswa.store') }}" method="POST">
+                @csrf
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">NIM</label>
+                        <input type="text" name="nim" class="form-control" placeholder="Contoh: 102022500146" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Angkatan</label>
+                        <input type="text" name="angkatan" class="form-control" placeholder="Contoh: 2025" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">SKS Lulus</label>
+                        <input type="number" name="sks_lulus" class="form-control" value="0" min="0" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Status Keaktifan</label>
+                        <select name="status_keaktifan" class="form-select" required>
+                            <option value="Aktif">Aktif</option>
+                            <option value="Cuti">Cuti</option>
+                            <option value="Lulus">Lulus</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Program Studi</label>
+                        <select name="prodi_id" class="form-select">
+                            <option value="">-- Pilih Prodi --</option>
+                            @foreach ($listProdi as $prodi)
+                                <option value="{{ $prodi->id }}">{{ $prodi->nama_prodi }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Dosen Pembimbing</label>
+                        <select name="dosen_nidn" class="form-select">
+                            <option value="">-- Pilih Dosen --</option>
+                            @foreach ($listDosen as $dosen)
+                                <option value="{{ $dosen->nidn }}">{{ $dosen->nama_dosen }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Topik Riset</label>
+                        <select name="topik_id" class="form-select">
+                            <option value="">-- Pilih Topik --</option>
+                            @foreach ($listTopik as $topik)
+                                <option value="{{ $topik->id }}">{{ $topik->Pengelolaan_Taksonomi_Topik_Riset }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Ruang Sidang</label>
+                        <select name="kode_ruang" class="form-select">
+                            <option value="">-- Pilih Ruang --</option>
+                            @foreach ($listRuang as $ruang)
+                                <option value="{{ $ruang->kode_ruang }}">{{ $ruang->nama_ruang }} ({{ $ruang->kode_ruang }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-3 text-end">
+                    <button type="submit" class="btn btn-primary btn-sm px-4">Simpan Mahasiswa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Tabel Data Mahasiswa --}}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">NIM</th>
+                            <th>Angkatan</th>
+                            <th>SKS</th>
+                            <th>Status</th>
+                            <th>Prodi</th>
+                            <th>Dosen</th>
+                            <th>Topik</th>
+                            <th>Ruang</th>
+                            <th class="text-end pe-3">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($listMahasiswa as $mhs)
+                            <tr>
+                                <td class="ps-3 fw-semibold">{{ $mhs->nim }}</td>
+                                <td>{{ $mhs->angkatan }}</td>
+                                <td>{{ $mhs->sks_lulus }}</td>
+                                <td>{{ $mhs->status_keaktifan }}</td>
+                                <td>{{ $mhs->prodi?->nama_prodi ?? '-' }}</td>
+                                <td>{{ $mhs->dosen?->nama_dosen ?? '-' }}</td>
+                                <td>{{ $mhs->topik?->Pengelolaan_Taksonomi_Topik_Riset ?? '-' }}</td>
+                                <td>{{ $mhs->ruang?->nama_ruang ?? '-' }}</td>
+                                <td class="text-end pe-3 text-nowrap">
+                                    <a href="{{ route('datamahasiswa.edit', $mhs->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                    <form action="{{ route('datamahasiswa.destroy', $mhs->id) }}" method="POST" class="d-inline"
+                                        onsubmit="return confirm('Hapus data mahasiswa ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">Belum ada data mahasiswa.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+@endsection

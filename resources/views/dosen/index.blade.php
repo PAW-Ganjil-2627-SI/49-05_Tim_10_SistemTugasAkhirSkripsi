@@ -1,88 +1,80 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Dosen Pembimbing</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand fw-semibold" href="{{ route('dosen.index') }}">Modul Dosen Pembimbing</a>
-            <div class="ms-auto d-flex align-items-center gap-3">
-                <a class="nav-link text-white-50" href="{{ route('dosen.index') }}">Daftar Dosen</a>
+@extends('layouts.app')
 
-                @auth
-                    <span class="text-white small">{{ auth()->user()->username }} ({{ auth()->user()->role }})</span>
-                    <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
-                    </form>
-                @else
-                    <a class="nav-link text-white" href="{{ route('login') }}">Login</a>
-                @endauth
-            </div>
+@section('title', 'Dosen Pembimbing - Sistem TA & Skripsi')
+
+@section('content')
+    @php
+        $listDosen = $dosens ?? $dosen ?? $data ?? collect();
+    @endphp
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Daftar Dosen Pembimbing</h4>
+            <p class="text-muted mb-0 small">Informasi NIDN, email, dan bidang keahlian dosen pembimbing tugas akhir.</p>
         </div>
-    </nav>
-    <div class="container mt-5">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                        <h4 class="mb-0">Daftar Dosen Pembimbing</h4>
+        @if (Auth::check() && Auth::user()->role === 'admin')
+            <a href="{{ route('dosen.create') }}" class="btn btn-success btn-sm">
+                + Tambah Dosen
+            </a>
+        @endif
+    </div>
 
-                        @can('manage-dosen')
-                            <a href="{{ route('dosen.create') }}" class="btn btn-light btn-sm">Tambah Dosen</a>
-                        @endcan
-                    </div>
-                    <div class="card-body">
-                        @if(session('success'))
-                            <div class="alert alert-success">{{ session('success') }}</div>
-                        @endif
-                        <table class="table table-bordered table-striped">
-                            <thead>
-                                <tr>
-                                    <th>NIDN</th>
-                                    <th>Nama Dosen</th>
-                                    <th>Email</th>
-                                    <th>Bidang Keahlian</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($dosens as $dosen)
-                                <tr>
-                                    <td>{{ $dosen->nidn }}</td>
-                                    <td>{{ $dosen->nama_dosen }}</td>
-                                    <td>{{ $dosen->email }}</td>
-                                    <td>{{ $dosen->bidang_keahlian }}</td>
-                                    <td>
-                                        <form action="{{ route('dosen.destroy', $dosen->nidn) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                                            @can('update', $dosen)
-                                                <a href="{{ route('dosen.edit', $dosen->nidn) }}" class="btn btn-warning btn-sm">Edit</a>
-                                            @endcan
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
-                                            @csrf
-                                            @method('DELETE')
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">NIDN</th>
+                            <th>Nama Dosen</th>
+                            <th>Email</th>
+                            <th>Bidang Keahlian</th>
+                            @if (Auth::check() && in_array(Auth::user()->role, ['admin', 'kaprodi']))
+                                <th class="text-end pe-3">Aksi</th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($listDosen as $dsn)
+                            <tr>
+                                <td class="ps-3 fw-semibold">{{ $dsn->nidn }}</td>
+                                <td>{{ $dsn->nama_dosen }}</td>
+                                <td>{{ $dsn->email }}</td>
+                                <td>
+                                    <span class="badge bg-success-subtle text-success-emphasis">
+                                        {{ $dsn->bidang_keahlian }}
+                                    </span>
+                                </td>
+                                @if (Auth::check() && in_array(Auth::user()->role, ['admin', 'kaprodi']))
+                                    <td class="text-end pe-3 text-nowrap">
+                                        <a href="{{ route('dosen.edit', $dsn->nidn) }}" class="btn btn-warning btn-sm">Edit</a>
 
-                                            @can('delete', $dosen)
+                                        @if (Auth::user()->role === 'admin')
+                                            <form action="{{ route('dosen.destroy', $dsn->nidn) }}" method="POST" class="d-inline"
+                                                onsubmit="return confirm('Hapus data dosen ini?')">
+                                                @csrf
+                                                @method('DELETE')
                                                 <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                            @endcan
-                                        </form>
+                                            </form>
+                                        @endif
                                     </td>
-                                </tr>
-                                @empty
-                                <tr>
-                                    <td colspan="5" class="text-center">Belum ada data dosen.</td>
-                                </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                                @endif
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Belum ada data dosen pembimbing.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
-</body>
-</html>
+@endsection

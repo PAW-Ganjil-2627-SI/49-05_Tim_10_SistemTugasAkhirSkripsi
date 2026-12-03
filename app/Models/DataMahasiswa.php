@@ -12,8 +12,32 @@ class DataMahasiswa extends Model
         'nim',
         'angkatan',
         'sks_lulus',
-        'status_keaktifan'
+        'status_keaktifan',
+        'prodi_id',
+        'dosen_nidn',
+        'topik_id',
+        'kode_ruang',
     ];
 
     public $timestamps = false;
+
+    public function prodi()
+    {
+        return $this->belongsTo(Prodi::class, 'prodi_id');
+    }
+
+    public function dosen()
+    {
+        return $this->belongsTo(Dosen::class, 'dosen_nidn', 'nidn');
+    }
+
+    public function topik()
+    {
+        return $this->belongsTo(TopikBidangIlmu::class, 'topik_id');
+    }
+
+    public function ruang()
+    {
+        return $this->belongsTo(Ruang::class, 'kode_ruang', 'kode_ruang');
+    }
 }

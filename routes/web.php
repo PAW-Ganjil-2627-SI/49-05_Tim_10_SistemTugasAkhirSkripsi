@@ -1,17 +1,21 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataMahasiswaController;
 use App\Http\Controllers\DosenController;
-use App\Http\Controllers\ReferensiBukuController;
 use App\Http\Controllers\RuangController;
 use App\Http\Controllers\TopikBidangIlmuController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // =========================
-// PUBLIC ROUTES
+// PUBLIC ROUTES (Akses Bebas Tanpa Login / Mode Guest)
 // =========================
+
+// Dashboard Terpadu
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/home', fn () => redirect()->route('dashboard'))->name('home');
 
 // Tes koneksi database
 Route::get('/tes-koneksi', function () {
@@ -24,11 +28,10 @@ Route::get('/tes-koneksi', function () {
     }
 })->withoutMiddleware('web');
 
-// Modul Dosen Pembimbing & Referensi Buku (W11)
-Route::get('/dosen/referensi', [ReferensiBukuController::class, 'index'])->name('dosen.referensi');
+// Modul Dosen Pembimbing (Daftar Publik)
 Route::get('/dosen', [DosenController::class, 'index'])->name('dosen.index');
 
-// Daftar mahasiswa
+// Daftar Mahasiswa (Publik)
 Route::get('/daftar-mahasiswa', [
     DataMahasiswaController::class,
     'daftar',
@@ -40,13 +43,13 @@ Route::get('/topik-bidang-ilmu/api', [
     'publikApi',
 ])->name('topik.api');
 
-// Halaman Topik
+// Halaman Topik (Daftar Publik)
 Route::get('/topik', [
     TopikBidangIlmuController::class,
     'index',
 ])->name('topik.index');
 
-// Daftar Ruang
+// Daftar Ruang (Publik)
 Route::get('/daftar-ruang', [
     RuangController::class,
     'daftar',
@@ -54,12 +57,12 @@ Route::get('/daftar-ruang', [
 
 // =========================
 // GUEST ROUTES
-// Belum login
+// Belum login (Hanya untuk halaman form Login & Register)
 // =========================
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 
     Route::get('/register', [
         AuthController::class,
@@ -69,12 +72,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [
         AuthController::class,
         'register',
-    ])->name('register.proses');
+    ])->name('register.process');
 });
 
 // =========================
 // AUTHENTICATED ROUTES
-// Sudah login
+// Wajib login (Untuk Admin, Kaprodi, Petugas, Operator)
 // =========================
 
 Route::middleware('auth')->group(function () {
@@ -85,7 +88,7 @@ Route::middleware('auth')->group(function () {
     // MODUL DOSEN PEMBIMBING
     // =========================
 
-    // Admin dan Kaprodi (lihat & ubah data dosen)
+    // Admin dan Kaprodi (ubah data dosen)
     Route::middleware('role:admin,kaprodi')->group(function () {
         Route::get('/dosen/{dosen}/edit', [DosenController::class, 'edit'])
             ->name('dosen.edit')
@@ -110,10 +113,10 @@ Route::middleware('auth')->group(function () {
     // MODUL DATA MAHASISWA
     // =========================
 
-    Route::get('/', [
+    Route::get('/datamahasiswa', [
         DataMahasiswaController::class,
         'index',
-    ])->name('home');
+    ])->name('datamahasiswa.index');
 
     Route::post('/datamahasiswa', [
         DataMahasiswaController::class,

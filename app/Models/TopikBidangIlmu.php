@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class TopikBidangIlmu extends Model
 {
     protected $table = 'topik_bidang_ilmu';
-
     public $timestamps = false;
 
     protected $fillable = [
@@ -16,4 +15,9 @@ class TopikBidangIlmu extends Model
         'Deskripsi_Fokus',
         'Kata_Kunci_Penelitian',
     ];
+
+    public function mahasiswas()
+    {
+        return $this->hasMany(DataMahasiswa::class, 'topik_id');
+    }
 }
