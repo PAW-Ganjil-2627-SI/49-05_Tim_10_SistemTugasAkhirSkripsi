@@ -16,13 +16,13 @@ return new class extends Migration
             $table->string('status_keaktifan', 50);
 
             // Kolom Integrasi Antar-Modul (Foreign Keys)
-            $table->foreignId('prodi_id')->nullable()->constrained('prodi')->nullOnDelete();
+            $table->foreignId('prodi_id')->nullable()->constrained('prodi')->cascadeOnUpdate()->nullOnDelete();
             $table->string('dosen_nidn', 20)->nullable();
-            $table->foreignId('topik_id')->nullable()->constrained('topik_bidang_ilmu')->nullOnDelete();
+            $table->foreignId('topik_id')->nullable()->constrained('topik_bidang_ilmu')->cascadeOnUpdate()->nullOnDelete();
             $table->string('kode_ruang', 20)->nullable();
 
-            $table->foreign('dosen_nidn')->references('nidn')->on('Modul_Dosen_Pembimbing')->nullOnDelete();
-            $table->foreign('kode_ruang')->references('kode_ruang')->on('tb_ruang')->nullOnDelete();
+            $table->foreign('dosen_nidn')->references('nidn')->on('Modul_Dosen_Pembimbing')->cascadeOnUpdate()->nullOnDelete();
+            $table->foreign('kode_ruang')->references('kode_ruang')->on('tb_ruang')->cascadeOnUpdate()->nullOnDelete();
         });
     }
 
