@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $listTopik = $topiks ?? $topik ?? $data ?? collect();
+        $listTopik = $topik_bidang_ilmu ?? $topiks ?? $data ?? collect();
     @endphp
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">

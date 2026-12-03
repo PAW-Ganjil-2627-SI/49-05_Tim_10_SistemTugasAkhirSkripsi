@@ -14,7 +14,8 @@ class TopikBidangIlmuController extends Controller implements HasMiddleware
     
     public static function middleware(): array
     {
-        return [
+        return 
+        [
         new Middleware('auth', except: ['index', 'create', 'store', 'publikApi']),
         ];
     }
