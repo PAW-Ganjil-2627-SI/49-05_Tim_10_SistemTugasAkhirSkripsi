@@ -211,3 +211,8 @@ Route::middleware('auth')->group(function () {
         ])->name('topik.destroy');
     });
 });
+
+// Endpoint API untuk praktikum deployment
+Route::get('/api/datamahasiswa', function () {
+return \App\Models\DataMahasiswa::all();
+});
