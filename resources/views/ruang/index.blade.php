@@ -83,7 +83,6 @@
                             <th>Gedung</th>
                             <th>Kapasitas</th>
                             <th>Fasilitas</th>
-                            <th>TESTTT</th>
                             <th class="text-end pe-3">Aksi</th>
                         </tr>
                     </thead>
@@ -95,7 +94,6 @@
                                 <td>{{ $rng->no_gedung }}</td>
                                 <td>{{ $rng->kapasitas }} Orang</td>
                                 <td>{{ $rng->fasilitas ?: '-' }}</td>
-                                <td>{{ $rng->nama_kolom ?? '-' }}
                                 <td class="text-end pe-3 text-nowrap">
                                     @if (Auth::check() && in_array(Auth::user()->role, ['admin', 'petugas']))
                                         <a href="{{ route('ruang.edit', $rng->kode_ruang) }}" class="btn btn-warning btn-sm">Edit</a>
