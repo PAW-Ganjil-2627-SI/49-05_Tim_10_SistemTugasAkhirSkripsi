@@ -211,3 +211,8 @@ Route::middleware('auth')->group(function () {
         ])->name('topik.destroy');
     });
 });
+
+// API Publik Ruang (Tanpa Login)
+Route::get('/api/ruang', function () {
+    return \App\Models\Ruang::all();
+});

@@ -12,10 +12,13 @@ class Ruang extends Model
     protected $keyType = 'string';
     public $timestamps = false;
 
-    protected $fillable = ['kode_ruang', 'nama_ruang', 'no_gedung', 'kapasitas', 'fasilitas'];
-
-    public function mahasiswas()
-    {
-        return $this->hasMany(DataMahasiswa::class, 'kode_ruang', 'kode_ruang');
-    }
+    protected $fillable = [
+        'kode_ruang',
+        'nama_ruang',
+        'no_gedung',
+        'kapasitas',
+        'fasilitas',
+        // 'TESST' , //
+        
+    ];
 }

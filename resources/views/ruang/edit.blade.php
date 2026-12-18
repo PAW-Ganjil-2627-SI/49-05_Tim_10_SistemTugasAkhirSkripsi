@@ -1,61 +1,78 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Ruang & Fasilitas')
+@section('title', 'Edit Ruang Sidang - Sistem TA & Skripsi')
 
 @section('content')
-    <div class="mb-4">
-        <h1 class="h3 fw-bold mb-1 text-center">Modul Ruang & Fasilitas</h1>
-        <p class="text-muted text-center">Edit Data Ruang</p>
+    @php
+        $item = $ruang ?? $data;
+        $fasilitasText = is_array($item->fasilitas)
+            ? implode(', ', $item->fasilitas)
+            : ($item->fasilitas ?? '');
+    @endphp
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Edit Data Ruang</h4>
+            <p class="text-muted mb-0 small">Perbarui kode ruang, nama ruang, gedung, kapasitas, dan fasilitas sidang.</p>
+        </div>
+        <a href="{{ route('ruang.index') }}" class="btn btn-outline-secondary btn-sm">
+            &larr; Kembali ke Kelola Ruang
+        </a>
     </div>
 
-    <div class="bg-white p-4 border rounded-1">
-        <form action="{{ route('ruang.update', $ruang) }}" method="POST">
-            @csrf
-            @method('PUT')
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-            <div class="mb-3">
-                <label for="no_gedung" class="form-label">No Gedung</label>
-                <input type="text" class="form-control" id="no_gedung" name="no_gedung"
-                       value="{{ old('no_gedung', $ruang->no_gedung) }}"
-                       @cannot('updateFull', $ruang) disabled @endcannot required>
-            </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold py-3">
+            Edit Ruang Sidang ({{ $item->kode_ruang }})
+        </div>
+        <div class="card-body">
+            <form action="{{ route('ruang.update', $item->kode_ruang) }}" method="POST">
+                @csrf
+                @method('PUT')
 
-            <div class="mb-3">
-                <label for="kode_ruang" class="form-label">Kode Ruang</label>
-                <input type="text" class="form-control" id="kode_ruang" name="kode_ruang"
-                       value="{{ old('kode_ruang', $ruang->kode_ruang) }}"
-                       @cannot('updateFull', $ruang) disabled @endcannot required>
-            </div>
-
-            <div class="mb-3">
-                <label for="nama_ruang" class="form-label">Nama Ruang</label>
-                <input type="text" class="form-control" id="nama_ruang" name="nama_ruang"
-                       value="{{ old('nama_ruang', $ruang->nama_ruang) }}"
-                       @cannot('updateFull', $ruang) disabled @endcannot required>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label d-block">Fasilitas</label>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" id="proyektor" name="proyektor" value="Proyektor"
-                           {{ str_contains($ruang->fasilitas, 'Proyektor') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="proyektor">Proyektor</label>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Kode Ruang</label>
+                        <input type="text" name="kode_ruang" class="form-control"
+                            value="{{ old('kode_ruang', $item->kode_ruang) }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Nama Ruang</label>
+                        <input type="text" name="nama_ruang" class="form-control"
+                            value="{{ old('nama_ruang', $item->nama_ruang) }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Gedung</label>
+                        <input type="text" name="no_gedung" class="form-control"
+                            value="{{ old('no_gedung', $item->no_gedung) }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Kapasitas</label>
+                        <input type="number" name="kapasitas" class="form-control" min="1"
+                            value="{{ old('kapasitas', $item->kapasitas) }}" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Fasilitas</label>
+                        <input type="text" name="fasilitas" class="form-control"
+                            placeholder="Contoh: Proyektor, AC, Papan Tulis, Sound System"
+                            value="{{ old('fasilitas', $fasilitasText) }}">
+                    </div>
                 </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" id="pc" name="pc" value="PC"
-                           {{ str_contains($ruang->fasilitas, 'PC') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="pc">PC</label>
+
+                <div class="mt-3 d-flex gap-2 justify-content-end">
+                    <a href="{{ route('ruang.index') }}" class="btn btn-secondary btn-sm px-3">Kembali</a>
+                    <button type="submit" class="btn btn-warning fw-semibold btn-sm px-4">Update</button>
                 </div>
-            </div>
-
-            <div class="mb-4">
-                <label for="kapasitas" class="form-label">Kapasitas</label>
-                <input type="number" class="form-control" id="kapasitas" name="kapasitas"
-                       value="{{ old('kapasitas', $ruang->kapasitas) }}" min="1" required>
-            </div>
-
-            <button type="submit" class="btn btn-warning">Update</button>
-            <a href="{{ route('ruang.daftar') }}" class="btn btn-secondary">Kembali</a>
-        </form>
+            </form>
+        </div>
     </div>
 @endsection

@@ -9,90 +9,78 @@ class RuangController extends Controller
 {
     public function daftar()
     {
-        $ruang = Ruang::orderByDesc('kode_ruang')->get();
-        return view('ruang.daftar', compact('ruang'));
+        $ruangs = Ruang::all();
+        return view('ruang.daftar', compact('ruangs')); // //
     }
 
     public function index()
     {
-        return view('ruang.index');
+        $ruangs = Ruang::all();
+        return view('ruang.index', compact('ruangs'));
+    }
+
+    public function create()
+    {
+        return redirect()->route('ruang.index');
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'kode_ruang' => 'required|max:50',
-            'nama_ruang' => 'required|max:100',
-            'no_gedung'  => 'required|max:50',
+        $validated = $request->validate([
+            'kode_ruang' => 'required|string|max:20|unique:tb_ruang,kode_ruang',
+            'nama_ruang' => 'required|string|max:100',
+            'no_gedung'  => 'required|string|max:100',
             'kapasitas'  => 'required|integer|min:1',
+            'fasilitas'  => 'nullable',
+            //test bla bla //
         ]);
 
-        $fasilitas_array = [];
-        if ($request->has('proyektor')) {
-            $fasilitas_array[] = 'Proyektor';
-        }
-        if ($request->has('pc')) {
-            $fasilitas_array[] = 'PC';
-        }
+        $validated['fasilitas'] = is_array($request->fasilitas)
+            ? implode(', ', $request->fasilitas)
+            : ($request->input('fasilitas') ?? '');
 
-        $fasilitas = implode(', ', $fasilitas_array);
-        if (empty($fasilitas)) {
-            $fasilitas = 'Tidak ada';
-        }
+        Ruang::create($validated);
 
-        $data['fasilitas'] = $fasilitas;
-
-        Ruang::create($data);
-
-        return redirect()->route('ruang.daftar')->with('success', 'Data Berhasil disimpan!');
+        return redirect()->route('ruang.index')->with('success', 'Data ruang sidang berhasil ditambahkan.');
     }
 
-    public function edit(Ruang $ruang)
+    public function show($kode_ruang)
     {
+        return redirect()->route('ruang.index');
+    }
+
+    public function edit($kode_ruang)
+    {
+        $ruang = Ruang::where('kode_ruang', $kode_ruang)->firstOrFail();
         return view('ruang.edit', compact('ruang'));
     }
 
-    public function update(Request $request, Ruang $ruang)
+    public function update(Request $request, $kode_ruang)
     {
-        // Langkah 7.2: Batasi kolom yang boleh diubah berdasarkan Policy
-        if ($request->user()->can('updateFull', $ruang)) {
-            // Admin boleh mengubah semua kolom
-            $data = $request->validate([
-                'kode_ruang' => 'required|max:50',
-                'nama_ruang' => 'required|max:100',
-                'no_gedung'  => 'required|max:50',
-                'kapasitas'  => 'required|integer|min:1',
-            ]);
-        } else {
-            // Petugas hanya boleh mengubah kapasitas (dan fasilitas)
-            $data = $request->validate([
-                'kapasitas'  => 'required|integer|min:1',
-            ]);
-        }
+        $ruang = Ruang::where('kode_ruang', $kode_ruang)->firstOrFail();
 
-        $fasilitas_array = [];
-        if ($request->has('proyektor')) {
-            $fasilitas_array[] = 'Proyektor';
-        }
-        if ($request->has('pc')) {
-            $fasilitas_array[] = 'PC';
-        }
+        $validated = $request->validate([
+            'kode_ruang' => 'required|string|max:20|unique:tb_ruang,kode_ruang,' . $ruang->kode_ruang . ',kode_ruang',
+            'nama_ruang' => 'required|string|max:100',
+            'no_gedung'  => 'required|string|max:100',
+            'kapasitas'  => 'required|integer|min:1',
+            'fasilitas'  => 'nullable',
+        ]);
 
-        $fasilitas = implode(', ', $fasilitas_array);
-        if (empty($fasilitas)) {
-            $fasilitas = 'Tidak ada';
-        }
+        $validated['fasilitas'] = is_array($request->fasilitas)
+            ? implode(', ', $request->fasilitas)
+            : ($request->input('fasilitas') ?? '');
 
-        $data['fasilitas'] = $fasilitas;
+        $ruang->update($validated);
 
-        $ruang->update($data);
-
-        return redirect()->route('ruang.daftar')->with('success', 'Data berhasil diperbarui!');
+        return redirect()->route('ruang.index')->with('success', 'Data ruang sidang berhasil diperbarui.');
     }
 
-    public function destroy(Ruang $ruang)
+    public function destroy($kode_ruang)
     {
+        $ruang = Ruang::where('kode_ruang', $kode_ruang)->firstOrFail();
         $ruang->delete();
-        return redirect()->route('ruang.daftar')->with('success', 'Data berhasil dihapus!');
+
+        return redirect()->route('ruang.index')->with('success', 'Data ruang sidang berhasil dihapus.');
     }
 }

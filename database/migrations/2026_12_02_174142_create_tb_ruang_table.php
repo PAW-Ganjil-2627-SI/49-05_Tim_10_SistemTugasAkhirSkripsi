@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('no_gedung', 100);
             $table->integer('kapasitas');
             $table->text('fasilitas')->nullable();
+            $table->integer('kapa');
         });
     }
 
